@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabuada 5ª Série</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f4f8; text-align: center; margin: 0; padding-bottom: 50px; }
+        .menu { background: #333; padding: 10px; position: sticky; top: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+        button { padding: 10px; cursor: pointer; border: none; border-radius: 5px; font-weight: bold; }
+        .btn-dia { background: #007bff; color: white; }
+        .btn-ref { background: #6c757d; color: white; }
+        .tela { display: none; padding: 20px; }
+        .ativa { display: block; }
+        .card { background: white; max-width: 400px; margin: 20px auto; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .linha { font-size: 24px; margin: 10px 0; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        input { width: 80px; font-size: 22px; text-align: center; padding: 5px; border: 2px solid #ccc; border-radius: 5px; }
+        .btn-acao { width: 100%; padding: 15px; font-size: 18px; margin-top: 20px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="menu">
+    <button class="btn-ref" onclick="irPara('completa')">📖 CONSULTA COMPLETA</button>
+    <script>
+        for(let i=1; i<=10; i++) {
+            document.write(`<button class="btn-dia" onclick="montarDia(${i})">DIA ${i}</button>`);
+        }
+    </script>
+</div>
+
+<div id="tela-completa" class="tela">
+    <h2>📖 Tabela de Consulta</h2>
+    <div id="div-completa" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px; text-align: left;"></div>
+</div>
+
+<div id="tela-estudo" class="tela">
+    <h2 id="tit-estudo">Estude a Tabuada</h2>
+    <div class="card" id="corpo-estudo"></div>
+    <button class="btn-acao" style="background: #28a745; color: white;" onclick="irPara('teste')">JÁ ESTUDEI! FAZER TESTE 🎯</button>
+</div>
+
+<div id="tela-teste" class="tela">
+    <h2 id="tit-teste">Teste do Dia</h2>
+    <p style="color: red;">⚠️ Se sair desta tela para olhar, o teste reseta!</p>
+    <div class="card" id="corpo-teste"></div>
+    <button class="btn-acao" style="background: #333; color: white;" onclick="validar()">CORRIGIR RESPOSTAS</button>
+</div>
+
+<script>
+    let diaAtivo = 1;
+
+    function irPara(id) {
+        document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+        document.getElementById('tela-' + id).classList.add('ativa');
+        
+        // A TRAVA QUE VOCÊ PEDIU: Se sair da tela de teste, limpa os inputs
+        if (id !== 'teste') {
+            document.getElementById('corpo-teste').innerHTML = "";
+            // Se for pra estudo, ele remonta o teste "em branco" pra quando ela voltar
+            if(id === 'estudo') prepararCamposTeste(diaAtivo);
+        }
+    }
+
+    function montarDia(n) {
+        diaAtivo = n;
+        document.getElementById('tit-estudo').innerText = "Estudo: Tabuada do " + n;
+        const estudo = document.getElementById('corpo-estudo');
+        estudo.innerHTML = "";
+        for(let i=1; i<=10; i++) {
+            estudo.innerHTML += `<div class="linha">${n} x ${i} = ${n*i}</div>`;
+        }
+        prepararCamposTeste(n);
+        irPara('estudo');
+    }
+
+    function prepararCamposTeste(n) {
+        document.getElementById('tit-teste').innerText = "Teste: Tabuada do " + n;
+        const teste = document.getElementById('corpo-teste');
+        teste.innerHTML = "";
+        for(let i=1; i<=10; i++) {
+            teste.innerHTML += `
+                <div class="linha">
+                    ${n} x ${i} = 
+                    <input type="number" class="res-input" data-v="${n*i}">
+                </div>`;
+        }
+    }
+
+    function validar() {
+        const inputs = document.querySelectorAll('.res-input');
+        let erros = 0;
+        inputs.forEach(input => {
+            if (parseInt(input.value) !== parseInt(input.getAttribute('data-v'))) {
+                erros++;
+                input.style.borderColor = "red";
+            } else {
+                input.style.borderColor = "green";
+            }
+        });
+
+        if (erros === 0) {
+            alert("🌟 PARABÉNS! Você acertou tudo!");
+            irPara('completa');
+        } else {
+            alert("❌ Você errou " + erros + ". Estude novamente!");
+            irPara('estudo');
+        }
+    }
+
+    // Gerar consulta geral na inicialização
+    const divC = document.getElementById('div-completa');
+    for(let i=1; i<=10; i++) {
+        let box = document.createElement('div');
+        box.style.background = "#fff"; box.style.padding = "5px";
+        box.innerHTML = `<b>Tabuada ${i}</b><br>`;
+        for(let j=1; j<=10; j++) box.innerHTML += `${i}x${j}=${i*j}<br>`;
+        divC.appendChild(box);
+    }
+</script>
+</body>
+</html>
